@@ -12,7 +12,9 @@ require_once __DIR__.'/../../bootstrap/unit.php';
 
 sfYaml::setSpecVersion('1.1');
 
-$t = new lime_test(150);
+$t = new lime_test(151);
+
+$t->is(sfYaml::load("key: a\0b"), ['key' => "a\0b"], '::load() treats input with a NUL byte as YAML rather than a filename');
 
 $parser = new sfYamlParser();
 

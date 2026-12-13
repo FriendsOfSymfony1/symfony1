@@ -113,7 +113,7 @@ class sfYaml
         $file = '';
 
         // if input is a file, process it
-        if (false === strpos($input, "\n") && is_file($input)) {
+        if (false === strpos($input, "\n") && false === strpos($input, "\0") && is_file($input)) {
             $file = $input;
 
             ob_start();
