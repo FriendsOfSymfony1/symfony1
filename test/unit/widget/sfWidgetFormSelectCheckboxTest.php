@@ -123,9 +123,9 @@ $t->diag('__clone()');
 $w = new sfWidgetFormSelectCheckbox(['choices' => new sfCallable([$w, 'foo'])]);
 $w1 = clone $w;
 $callable = $w1->getOption('choices')->getCallable();
-$t->is(spl_object_hash($callable[0]), spl_object_hash($w1), '__clone() changes the choices is a callable and the object is an instance of the current object');
+$t->ok($callable[0] === $w1, '__clone() changes the choices is a callable and the object is an instance of the current object');
 
 $w = new sfWidgetFormSelectCheckbox(['choices' => new sfCallable([$a = new stdClass(), 'foo'])]);
 $w1 = clone $w;
 $callable = $w1->getOption('choices')->getCallable();
-$t->is(spl_object_hash($callable[0]), spl_object_hash($a), '__clone() changes nothing if the choices is a callable and the object is not an instance of the current object');
+$t->ok($callable[0] === $a, '__clone() changes nothing if the choices is a callable and the object is not an instance of the current object');
