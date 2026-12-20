@@ -70,24 +70,18 @@ class sfSessionStorage extends sfStorage
 
         session_name($sessionName);
 
-        if (!(bool) ini_get('session.use_cookies') && $sessionId = $this->options['session_id']) {
-            session_id($sessionId);
+        if (ini_get('session.use_cookies')) {
+            session_set_cookie_params([
+                'lifetime' => $this->options['session_cookie_lifetime'],
+                'path' => $this->options['session_cookie_path'],
+                'domain' => $this->options['session_cookie_domain'],
+                'secure' => $this->options['session_cookie_secure'],
+                'httponly' => $this->options['session_cookie_httponly'],
+                'samesite' => $this->options['session_cookie_samesite'],
+            ]);
+        } elseif ($this->options['session_id']) {
+            session_id($this->options['session_id']);
         }
-
-        $lifetime = $this->options['session_cookie_lifetime'];
-        $path = $this->options['session_cookie_path'];
-        $domain = $this->options['session_cookie_domain'];
-        $secure = $this->options['session_cookie_secure'];
-        $httpOnly = $this->options['session_cookie_httponly'];
-        $samesite = $this->options['session_cookie_samesite'];
-        session_set_cookie_params([
-            'lifetime' => $lifetime,
-            'path' => $path,
-            'domain' => $domain,
-            'secure' => $secure,
-            'httponly' => $httpOnly,
-            'samesite' => $samesite,
-        ]);
 
         if (null !== $this->options['session_cache_limiter']) {
             session_cache_limiter($this->options['session_cache_limiter']);

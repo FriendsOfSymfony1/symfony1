@@ -20,7 +20,7 @@ require_once $_test_dir.'/../lib/vendor/lime/lime.php';
 
 sfConfig::set('sf_symfony_lib_dir', realpath($_test_dir.'/../lib'));
 
-$t = new lime_test(8);
+$t = new lime_test(11);
 
 // initialize the storage
 try {
@@ -57,3 +57,20 @@ $t->is($storage->read($key), null, '->remove() removes data from the storage');
 
 // shutdown the storage
 $storage->shutdown();
+
+ini_set('session.use_cookies', 1);
+new sfSessionStorage(['auto_start' => false, 'session_cookie_path' => '/app']);
+$t->is(session_get_cookie_params()['path'], '/app', '->initialize() applies cookie options when cookies are enabled');
+
+ini_set('session.use_cookies', 0);
+$warnings = [];
+set_error_handler(function ($type, $message) use (&$warnings) {
+    $warnings[] = $message;
+}, E_WARNING);
+try {
+    new sfSessionStorage(['auto_start' => false, 'session_id' => 'manual-id']);
+} finally {
+    restore_error_handler();
+}
+$t->is($warnings, [], '->initialize() skips cookie configuration when cookies are disabled');
+$t->is(session_id(), 'manual-id', '->initialize() accepts a session ID when cookies are disabled');
