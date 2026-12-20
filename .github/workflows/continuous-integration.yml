@@ -13,6 +13,7 @@ jobs:
   tests:
     name: "Symfony1 Tests"
     runs-on: "ubuntu-latest"
+    continue-on-error: ${{ matrix.experimental || false }}
 
     strategy:
       matrix:
@@ -23,8 +24,12 @@ jobs:
           - "8.3"
           - "8.4"
           - "8.5"
+          - "8.6"
         memcached-version:
           - "1.6"
+        include:
+          - php-version: "8.6"
+            experimental: true
 
     services:
       memcached:
