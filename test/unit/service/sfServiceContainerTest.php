@@ -15,7 +15,7 @@ $t = new lime_test(27);
 // __construct()
 $t->diag('__construct()');
 $sc = new sfServiceContainer();
-$t->is(spl_object_hash($sc->getService('service_container')), spl_object_hash($sc), '__construct() automatically registers itself as a service');
+$t->ok($sc->getService('service_container') === $sc, '__construct() automatically registers itself as a service');
 
 $sc = new sfServiceContainer(['foo' => 'bar']);
 $t->is($sc->getParameters(), ['foo' => 'bar'], '__construct() takes an array of parameters as its first argument');
@@ -76,7 +76,7 @@ $t->is($sc->getParameters(), ['foo' => 'bar', 'bar' => 'fooz'], '->addParameters
 $t->diag('->setService() ->hasService() ->getService()');
 $sc = new sfServiceContainer();
 $sc->setService('foo', $obj = new stdClass());
-$t->is(spl_object_hash($sc->getService('foo')), spl_object_hash($obj), '->setService() registers a service under a key name');
+$t->ok($sc->getService('foo') === $obj, '->setService() registers a service under a key name');
 
 $sc->foo1 = $obj1 = new stdClass();
 $t->ok($sc->hasService('foo'), '->hasService() returns true if the service is defined');
@@ -121,11 +121,11 @@ class ProjectServiceContainer extends sfServiceContainer
 }
 
 $sc = new ProjectServiceContainer();
-$t->is(spl_object_hash($sc->getService('bar')), spl_object_hash($sc->__bar), '->getService() looks for a getXXXService() method');
+$t->ok($sc->getService('bar') === $sc->__bar, '->getService() looks for a getXXXService() method');
 $t->ok($sc->hasService('bar'), '->hasService() returns true if the service has been defined as a getXXXService() method');
 
 $sc->setService('bar', $bar = new stdClass());
-$t->is(spl_object_hash($sc->getService('bar')), spl_object_hash($bar), '->getService() prefers to return a service defined with setService() than one defined with a getXXXService() method');
+$t->ok($sc->getService('bar') === $bar, '->getService() prefers to return a service defined with setService() than one defined with a getXXXService() method');
 
 try {
     $sc->getService('baba');
@@ -134,5 +134,5 @@ try {
     $t->pass('->getService() thrown an InvalidArgumentException if the service does not exist');
 }
 
-$t->is(spl_object_hash($sc->getService('foo_bar')), spl_object_hash($sc->__foo_bar), '->getService() camelizes the service id when looking for a method');
-$t->is(spl_object_hash($sc->getService('foo.baz')), spl_object_hash($sc->__foo_baz), '->getService() camelizes the service id when looking for a method');
+$t->ok($sc->getService('foo_bar') === $sc->__foo_bar, '->getService() camelizes the service id when looking for a method');
+$t->ok($sc->getService('foo.baz') === $sc->__foo_baz, '->getService() camelizes the service id when looking for a method');

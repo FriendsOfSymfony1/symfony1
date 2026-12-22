@@ -18,6 +18,17 @@
 class sfToolkit
 {
     /**
+     * Parse form data, preserving parse_str()'s pre-8.6 handling of literal NULs.
+     * Percent-encoded NULs are part of the value and must still be decoded.
+     */
+    public static function parseQueryString($query)
+    {
+        parse_str(explode("\0", $query, 2)[0], $parameters);
+
+        return $parameters;
+    }
+
+    /**
      * Extract the class or interface name from filename.
      *
      * @param string $filename a filename

@@ -95,25 +95,11 @@ class sfWebRequest extends sfRequest
                     break;
 
                 case 'PUT':
-                    $this->setMethod(self::PUT);
-                    if ('application/x-www-form-urlencoded' === $this->getContentType()) {
-                        parse_str($this->getContent(), $postParameters);
-                    }
-
-                    break;
-
                 case 'PATCH':
-                    $this->setMethod(self::PATCH);
-                    if ('application/x-www-form-urlencoded' === $this->getContentType()) {
-                        parse_str($this->getContent(), $postParameters);
-                    }
-
-                    break;
-
                 case 'DELETE':
-                    $this->setMethod(self::DELETE);
+                    $this->setMethod($_SERVER['REQUEST_METHOD']);
                     if ('application/x-www-form-urlencoded' === $this->getContentType()) {
-                        parse_str($this->getContent(), $postParameters);
+                        $postParameters = sfToolkit::parseQueryString($this->getContent());
                     }
 
                     break;

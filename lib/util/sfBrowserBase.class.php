@@ -280,10 +280,7 @@ abstract class sfBrowserBase
         }
         $this->files = [];
 
-        parse_str($queryString, $qs);
-        if (is_array($qs)) {
-            $_GET = array_merge($qs, $_GET);
-        }
+        $_GET = array_merge(sfToolkit::parseQueryString($queryString), $_GET);
 
         // expire cookies
         $cookies = $this->cookieJar;
