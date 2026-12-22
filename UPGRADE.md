@@ -1,3 +1,17 @@
+Upgrading to PHP 8.6
+====================
+
+Sorting localized names
+-----------------------
+
+On PHP 8.6 and later, enable the native PHP `intl` extension for locale-aware
+sorting of country, currency and language names in `sfCultureInfo`. This applies
+to all locales, including English. The Symfony ICU polyfill alone is insufficient.
+
+Without `intl`, names are still translated, but `sfCultureInfo` sorts them by
+byte value. For example, in German, `Österreich` sorts after `Zypern`. Even with
+`intl`, ICU's sort order may differ from the system locale used on earlier PHP versions.
+
 Information
 ===========
 

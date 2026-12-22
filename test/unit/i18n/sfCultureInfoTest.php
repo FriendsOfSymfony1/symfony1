@@ -10,7 +10,7 @@
 
 require_once __DIR__.'/../../bootstrap/unit.php';
 
-$t = new lime_test(67);
+$t = new lime_test(69);
 
 // ->getInstance()
 $t->diag('->getInstance()');
@@ -35,6 +35,18 @@ try {
 
 $c_en = sfCultureInfo::getInstance();
 $c_fr = sfCultureInfo::getInstance('fr');
+
+$t->diag('->sortArray()');
+$locale = setlocale(LC_COLLATE, 0);
+$names = ['z' => 'zèbre', 'a' => 'abricot'];
+$expectedKeys = ['a', 'z'];
+if (PHP_VERSION_ID >= 80600) {
+    $names['e'] = 'école';
+    $expectedKeys = extension_loaded('intl') ? ['a', 'e', 'z'] : ['a', 'z', 'e'];
+}
+$c_fr->sortArray($names);
+$t->is(array_keys($names), $expectedKeys, '->sortArray() sorts localized labels and preserves their keys');
+$t->is(setlocale(LC_COLLATE, 0), $locale, '->sortArray() preserves the process locale');
 
 // ->getLanguage()
 $t->diag('->getLanguage()');

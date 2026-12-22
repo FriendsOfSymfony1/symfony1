@@ -645,10 +645,25 @@ class sfCultureInfo
      */
     public function sortArray(&$array)
     {
-        $oldLocale = setlocale(LC_COLLATE, 0);
-        setlocale(LC_COLLATE, $this->getName());
-        asort($array, SORT_LOCALE_STRING);
-        setlocale(LC_COLLATE, $oldLocale);
+        if (PHP_VERSION_ID < 80600) {
+            $oldLocale = setlocale(LC_COLLATE, 0);
+            setlocale(LC_COLLATE, $this->getName());
+            asort($array, SORT_LOCALE_STRING);
+            setlocale(LC_COLLATE, $oldLocale);
+
+            return;
+        }
+
+        // The ICU polyfill also defines Collator, but only supports English.
+        if (extension_loaded('intl')) {
+            $collator = Collator::create($this->getName());
+            if ($collator && $collator->asort($array, Collator::SORT_STRING)) {
+                return;
+            }
+        }
+
+        // ext-intl is optional. Keep the keys even without locale-aware sorting.
+        asort($array, SORT_STRING);
     }
 
     /**
