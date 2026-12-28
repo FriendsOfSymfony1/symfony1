@@ -413,8 +413,7 @@ class sfFinder
         $files = [];
         $temp_files = [];
         $temp_folders = [];
-        if (is_dir($dir) && is_readable($dir)) {
-            $current_dir = opendir($dir);
+        if (is_dir($dir) && is_readable($dir) && false !== $current_dir = opendir($dir)) {
             while (false !== $entryname = readdir($current_dir)) {
                 if ('.' == $entryname || '..' == $entryname) {
                     continue;

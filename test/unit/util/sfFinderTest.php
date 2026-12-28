@@ -20,7 +20,7 @@ class my_lime_test extends lime_test
         return $this->is($a, $b, $message);
     }
 }
-$t = new my_lime_test(39);
+$t = new my_lime_test(40);
 
 require_once $_test_dir.'/../lib/util/sfFinder.class.php';
 
@@ -227,3 +227,24 @@ chmod($fixtureDir.'_permissions/secret', 0000);
 $finder = sfFinder::type('file')->relative();
 $t->arrays_are_equal($finder->in($fixtureDir.'_permissions'), [], '->in() ignores directories it cannot read');
 chmod($fixtureDir.'_permissions/secret', 0755);
+
+// ->in() on a readable directory that cannot be opened
+$t->diag('->in() on a readable directory that cannot be opened');
+if (function_exists('posix_setrlimit')) {
+    // without file descriptors left, opendir() fails although is_readable() returns true
+    $limits = array_map(static function ($limit) {
+        return 'unlimited' === $limit ? POSIX_RLIMIT_INFINITY : $limit;
+    }, posix_getrlimit());
+    posix_setrlimit(POSIX_RLIMIT_NOFILE, 0, $limits['hard openfiles']);
+
+    try {
+        $files = @sfFinder::type('file')->in($fixtureDir);
+    } catch (TypeError $e) {
+        $files = $e->getMessage();
+    }
+
+    posix_setrlimit(POSIX_RLIMIT_NOFILE, $limits['soft openfiles'], $limits['hard openfiles']);
+    $t->is($files, [], '->in() ignores directories it cannot open');
+} else {
+    $t->skip('posix_setrlimit() is required to make opendir() fail');
+}
